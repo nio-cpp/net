@@ -26,10 +26,11 @@ io::bg_task start_ws_client(io::executor& executor, const Config& cfg)
     auto client = co_await connect_plain(executor, cfg.host, cfg.port, "/ws", settings).with_timeout(std::chrono::seconds(10));
 
     if (cfg.write_timeout.count() > 0) {
-        // the first write fills the socket of a server that does not read, the second one waits behind it
-        const std::vector<std::byte> big(64 * 1024 * 1024);
-        const std::vector<std::byte> small(1);
-        for (const std::vector<std::byte>* data : { &big, &small }) {
+        // the first writes fill the socket of a server that does not read, the last one waits behind them. Windows
+        // accepts the whole first write however big it is, so it takes two of them to get stuck
+        const std::vector<std::byte> big_payload(64 * 1024 * 1024);
+        const std::vector<std::byte> small_payload(1);
+        for (const std::vector<std::byte>* data : { &big_payload, &big_payload, &small_payload }) {
             try {
                 co_await client.write(ws::opcode_e::binary, std::span(*data)).with_timeout(cfg.write_timeout);
                 std::println("WRITE: done");

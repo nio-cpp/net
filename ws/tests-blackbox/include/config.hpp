@@ -1,4 +1,6 @@
-#define program_options_file "options.def"
+// <> and not "": clang for MSVC looks for a quoted name next to every including header first and takes the
+// options.def of this directory instead of the one of the program
+#define program_options_file <options.def>
 
 #include <nio/core/cli.hpp>
 #include <nio/io/executor.hpp>

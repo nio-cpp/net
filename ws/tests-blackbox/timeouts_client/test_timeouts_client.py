@@ -141,11 +141,13 @@ def test_client_write_obeys_the_timeout_of_the_caller(binary, test_timeout, bina
                 stderr=asyncio.subprocess.PIPE,
             )
             try:
-                stdout, _ = await asyncio.wait_for(proc.communicate(), timeout=2 * 0.5 + MARGIN + WINE_STARTUP_MARGIN)
+                stdout, _ = await asyncio.wait_for(proc.communicate(), timeout=3 * 0.5 + MARGIN + WINE_STARTUP_MARGIN)
             finally:
                 await stop_process(proc)
         written = [line for line in stdout.splitlines() if line.startswith(b"WRITE:")]
-        assert written == [b"WRITE: Write failed: timeout, closed: false"] * 2, stdout.decode()
+        # the first one only fills the socket and may succeed
+        assert len(written) == 3, stdout.decode()
+        assert written[1:] == [b"WRITE: Write failed: timeout, closed: false"] * 2, stdout.decode()
 
     asyncio.run(asyncio.wait_for(run(), timeout=test_timeout))
 

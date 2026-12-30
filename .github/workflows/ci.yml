@@ -121,7 +121,8 @@ jobs:
         shell: bash
         run: python -m pip install pytest 'websockets>=14'
       - name: Configure
-        run: cmake --preset ${{ matrix.preset }}
+        # the Python of PATH, where the step above installs pytest, and not the newest one of the registry
+        run: cmake --preset ${{ matrix.preset }} -DPython3_FIND_REGISTRY=LAST
       - name: Build
         run: cmake --build ${{ matrix.preset == 'release-windows' && 'build-release' || 'build' }}
       - name: Test

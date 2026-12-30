@@ -2,17 +2,19 @@ name: ci
 
 # A label of a pull request moves jobs to own runners (ci-runnerd): "ci" everything, "ci:linux", "ci:macos" and
 # "ci:windows" one platform. Without a label a public repository uses the runners of GitHub (free for it) and a private one runs
-# nothing. The merge of a pull request runs again with the labels it had. Forks never get to own runners.
+# nothing. A push to main runs as without a label. Forks never get to own runners.
 # macOS differs: the runners of GitHub are rarely free, so it goes to the own one without any label;
 # "ci:macos-hosted" takes the runner of GitHub.
 'on':
+  push:
+    branches: [main]
   pull_request:
-    types: [opened, reopened, synchronize, labeled, closed]
+    types: [opened, reopened, synchronize, labeled]
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'closed' }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.event.action != 'closed' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   # only while the nio repositories are private: a token which can read them
@@ -21,9 +23,8 @@ env:
 jobs:
   linux:
     if: >-
-      (github.event.action != 'closed' || github.event.pull_request.merged) &&
-      (!github.event.repository.private || github.event_name == 'workflow_dispatch' ||
-      !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:linux')))
+      !github.event.repository.private || github.event_name == 'workflow_dispatch' ||
+      !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:linux'))
     strategy:
       fail-fast: false
       matrix:
@@ -38,9 +39,6 @@ jobs:
       SCCACHE_GHA_ENABLED: "true"
     steps:
       - uses: actions/checkout@v4
-        with:
-          # after a merge: the commit which got into main
-          ref: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || '' }}
       - name: Access to the nio repositories
         if: env.NIO_TOKEN != ''
         run: git config --global url."https://x-access-token:${NIO_TOKEN}@github.com/nio-cpp/".insteadOf "https://github.com/nio-cpp/"
@@ -71,10 +69,9 @@ jobs:
 
   macos:
     if: >-
-      (github.event.action != 'closed' || github.event.pull_request.merged) &&
-      (!github.event.repository.private || github.event_name == 'workflow_dispatch' ||
+      !github.event.repository.private || github.event_name == 'workflow_dispatch' ||
       !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:macos') ||
-      contains(github.event.pull_request.labels.*.name, 'ci:macos-hosted')))
+      contains(github.event.pull_request.labels.*.name, 'ci:macos-hosted'))
     strategy:
       fail-fast: false
       matrix:
@@ -84,9 +81,6 @@ jobs:
       && 'macos-15' || 'tart-macos-arm64' }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          # after a merge: the commit which got into main
-          ref: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || '' }}
       - name: Access to the nio repositories
         if: env.NIO_TOKEN != ''
         run: git config --global url."https://x-access-token:${NIO_TOKEN}@github.com/nio-cpp/".insteadOf "https://github.com/nio-cpp/"
@@ -101,9 +95,8 @@ jobs:
 
   windows:
     if: >-
-      (github.event.action != 'closed' || github.event.pull_request.merged) &&
-      (!github.event.repository.private || github.event_name == 'workflow_dispatch' ||
-      !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:windows')))
+      !github.event.repository.private || github.event_name == 'workflow_dispatch' ||
+      !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:windows'))
     strategy:
       fail-fast: false
       matrix:
@@ -113,9 +106,6 @@ jobs:
       && 'windows-x64' || 'windows-2022' }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          # after a merge: the commit which got into main
-          ref: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || '' }}
       - name: Access to the nio repositories
         if: env.NIO_TOKEN != ''
         shell: bash
@@ -139,17 +129,13 @@ jobs:
 
   format:
     if: >-
-      (github.event.action != 'closed' || github.event.pull_request.merged) &&
-      (!github.event.repository.private || github.event_name == 'workflow_dispatch' ||
-      !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:linux')))
+      !github.event.repository.private || github.event_name == 'workflow_dispatch' ||
+      !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:linux'))
     runs-on: >-
       ${{ (github.event.repository.private || !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:linux')))
       && 'linux-x64' || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          # after a merge: the commit which got into main
-          ref: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || '' }}
       - name: Access to the nio repositories
         if: env.NIO_TOKEN != ''
         run: git config --global url."https://x-access-token:${NIO_TOKEN}@github.com/nio-cpp/".insteadOf "https://github.com/nio-cpp/"
@@ -172,17 +158,13 @@ jobs:
   # the library added to another project with one CPMAddPackage
   consumer:
     if: >-
-      (github.event.action != 'closed' || github.event.pull_request.merged) &&
-      (!github.event.repository.private || github.event_name == 'workflow_dispatch' ||
-      !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:linux')))
+      !github.event.repository.private || github.event_name == 'workflow_dispatch' ||
+      !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:linux'))
     runs-on: >-
       ${{ (github.event.repository.private || !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:linux')))
       && 'linux-x64' || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          # after a merge: the commit which got into main
-          ref: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || '' }}
       - name: Access to the nio repositories
         if: env.NIO_TOKEN != ''
         run: git config --global url."https://x-access-token:${NIO_TOKEN}@github.com/nio-cpp/".insteadOf "https://github.com/nio-cpp/"

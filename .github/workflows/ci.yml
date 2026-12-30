@@ -3,6 +3,8 @@ name: ci
 # A label of a pull request moves jobs to own runners (ci-runnerd): "ci" everything, "ci:linux", "ci:macos" and
 # "ci:windows" one platform. Without a label a public repository uses the runners of GitHub (free for it) and a private one runs
 # nothing. The merge of a pull request runs again with the labels it had. Forks never get to own runners.
+# macOS differs: the runners of GitHub are rarely free, so it goes to the own one without any label;
+# "ci:macos-hosted" takes the runner of GitHub.
 'on':
   pull_request:
     types: [opened, reopened, synchronize, labeled, closed]
@@ -68,14 +70,15 @@ jobs:
     if: >-
       (github.event.action != 'closed' || github.event.pull_request.merged) &&
       (!github.event.repository.private || github.event_name == 'workflow_dispatch' ||
-      !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:macos')))
+      !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:macos') ||
+      contains(github.event.pull_request.labels.*.name, 'ci:macos-hosted')))
     strategy:
       fail-fast: false
       matrix:
         preset: [debug-macos, release-macos]
     runs-on: >-
-      ${{ (github.event.repository.private || !github.event.pull_request.head.repo.fork && (contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'ci:macos')))
-      && 'tart-macos-arm64' || 'macos-15' }}
+      ${{ (github.event.pull_request.head.repo.fork || contains(github.event.pull_request.labels.*.name, 'ci:macos-hosted'))
+      && 'macos-15' || 'tart-macos-arm64' }}
     steps:
       - uses: actions/checkout@v4
         with:

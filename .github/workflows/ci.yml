@@ -52,7 +52,10 @@ jobs:
       - uses: mozilla-actions/sccache-action@v0.0.9
       - name: pytest for the functional tests
         if: github.event.repository.name == 'net'
-        run: sudo apt-get install -y python3-pytest python3-websockets
+        # the packages of Ubuntu have an old websockets
+        run: |
+          sudo apt-get install -y python3-pip
+          python3 -m pip install --user --break-system-packages pytest 'websockets>=14'
       - name: Configure
         run: |
           cmake --preset ${{ matrix.preset }}                  \
@@ -126,7 +129,7 @@ jobs:
       - name: pytest for the functional tests
         if: github.event.repository.name == 'net'
         shell: bash
-        run: python -m pip install pytest websockets
+        run: python -m pip install pytest 'websockets>=14'
       - name: Configure
         run: cmake --preset ${{ matrix.preset }}
       - name: Build

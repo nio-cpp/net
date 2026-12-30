@@ -68,6 +68,8 @@ async def _dead_ws_server(reader: asyncio.StreamReader, writer: asyncio.StreamWr
 
     # Intentionally never read/write again -- client's pings go unanswered.
     await asyncio.sleep(IDLE + PONG + MARGIN + 1)
+    # since Python 3.12 Server.wait_closed() waits for every connection
+    writer.close()
 
 
 def test_client_closes_on_unresponsive_server(binary, manual_port, test_timeout, binary_extra_args):

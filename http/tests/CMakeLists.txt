@@ -1,0 +1,7 @@
+add_executable(nio-http-tests ${CMAKE_CURRENT_LIST_DIR}/test_http.cpp)
+target_compile_options(nio-http-tests PRIVATE -Wall -Wextra -Werror)
+target_include_directories(nio-http-tests PRIVATE ${CMAKE_CURRENT_LIST_DIR}/include)
+target_link_libraries(nio-http-tests PUBLIC nio::net::http GTest::gtest GTest::gtest_main)
+set_target_properties(nio-http-tests PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+add_test(NAME nio-http-tests COMMAND nio-http-tests)
+nio_copy_runtime_dlls(nio-http-tests)

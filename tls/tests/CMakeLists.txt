@@ -1,0 +1,10 @@
+add_executable(nio-tls-tests ${CMAKE_CURRENT_LIST_DIR}/test_tls_settings.cpp)
+target_compile_options(nio-tls-tests PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(nio-tls-tests PUBLIC nio::net::tls GTest::gtest GTest::gtest_main)
+set_target_properties(nio-tls-tests PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+add_test(NAME nio-tls-tests COMMAND nio-tls-tests)
+if(CMAKE_CROSSCOMPILING_EMULATOR MATCHES "wine")
+    # test_tls_settings creates an SSL_CTX: under wine a prepared WINEPREFIX is needed
+    set_tests_properties(nio-tls-tests PROPERTIES FIXTURES_REQUIRED nio-net-wine-prefix)
+endif()
+nio_copy_runtime_dlls(nio-tls-tests)

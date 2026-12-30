@@ -1,0 +1,8 @@
+STR(host, "WebSocket server host to connect to", default("127.0.0.1"))
+INTEGER(port, "WebSocket server port to connect to", default("15678"))
+DURATION_MS(idle, "Idle timeout before the client sends a keepalive ping", default("150ms"))
+DURATION_MS(pong, "Timeout waiting for a response after ping before closing", default("150ms"))
+DURATION_MS(hold, "How long to wait before the first read()", default("0ms"))
+DURATION_MS(write_timeout, "If set: only two writes to a server that does not read, each under this timeout", default("0ms"))
+LOG_LEVEL(log_level, "Log verbosity level", default("debug"))
+LOG_OUT(log_output, "Where to output logs", default("stdout-colored"))

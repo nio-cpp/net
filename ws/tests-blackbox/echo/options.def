@@ -1,0 +1,6 @@
+STR(host, "WebSocket server host", default("127.0.0.1"))
+INTEGER(port, "WebSocket server port", default("15678"))
+TAG(batch, "Echo through write_with(), one frame per batch")
+STR(header, "Extra header of the upgrade request as `Name: value`, empty: none", default(""))
+LOG_LEVEL(log_level, "Log verbosity level", default("debug"))
+LOG_OUT(log_output, "Where to output logs", default("stdout-colored"))

@@ -1,0 +1,6 @@
+add_executable(nio-ws-tests ${CMAKE_CURRENT_LIST_DIR}/test_frame.cpp)
+target_compile_options(nio-ws-tests PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(nio-ws-tests PUBLIC nio::net::ws GTest::gtest GTest::gtest_main)
+set_target_properties(nio-ws-tests PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+add_test(NAME nio-ws-tests COMMAND nio-ws-tests)
+nio_copy_runtime_dlls(nio-ws-tests)

@@ -1,0 +1,55 @@
+BasedOnStyle: WebKit
+AllowShortFunctionsOnASingleLine: Inline
+DerivePointerAlignment: true
+IndentCaseLabels: true
+SpaceAfterCStyleCast: true
+UseTab: Never
+BreakBeforeBraces: Custom
+BraceWrapping:
+    AfterClass: true
+    AfterControlStatement: false
+    AfterEnum: true
+    AfterFunction: true
+    AfterNamespace: true
+    AfterObjCDeclaration: false
+    AfterStruct: true
+    AfterUnion: true
+    BeforeCatch: false
+    BeforeElse: false
+    IndentBraces: false
+SortIncludes: true
+IncludeBlocks: Regroup
+InsertNewlineAtEOF: true
+SpaceInEmptyBraces: Never
+
+IncludeCategories:
+  # std c++
+  - Regex: '^<([a-z_]+)>'
+    Priority: 1
+
+  # std c
+  - Regex: '^<([a-z_]+\\.h)>'
+    Priority: 2
+
+  # POSIX
+  - Regex: '^<.*/.*\\.h>'
+    Priority: 3
+
+  - Regex: '^<(unistd|pthread|signal|fcntl|syscall|sys/socket|sys/epoll|sys/poll|sys/select|sys/eventfd|sys/timerfd|sys/signalfd|sys/stat|sys/types|sys/mman|sys/wait|sys/ioctl|sys/un|netinet/in|netinet/tcp|arpa/inet|poll|semaphore|sched|time|dlfcn|dirent|errno)\.h>'
+    Priority: 3
+
+  # Windows
+  - Regex: '^<(windows|winsock2|mswsock|ws2tcpip|winbase|winnt|windef|winuser|wingdi|wincon|processthreadsapi|synchapi|fileapi|handleapi|memoryapi|namedpipeapi|securitybaseapi|errhandlingapi|libloaderapi|heapapi|ioapiset)\.h>'
+    Priority: 3
+
+  # nio 
+  - Regex: '^<nio/.*>'
+    Priority: 4
+
+  # another libs
+  - Regex: '^<.*>'
+    Priority: 5
+
+  # local
+  - Regex: '^".*"'
+    Priority: 6

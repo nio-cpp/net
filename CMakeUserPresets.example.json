@@ -1,0 +1,19 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "my-linux",
+      "description": "Copy to CMakeUserPresets.json. Values are the defaults, except paths: replace them or remove the line. CPM_nio-<name>_SOURCE builds a dependency from a local checkout",
+      "inherits": "debug-linux",
+      "cacheVariables": {
+        "NIO_ENABLE_TESTING": "ON",
+        "CPM_SOURCE_CACHE": "$env{HOME}/.cache/CPM",
+        "NIO_GITHUB_URL": "https://github.com/nio-cpp",
+        "NIO_DEPS_TAG": "main",
+        "CPM_nio-core_SOURCE": "$env{HOME}/core",
+        "CPM_nio-io_SOURCE": "$env{HOME}/io",
+        "CPM_nio-formats_SOURCE": "$env{HOME}/formats"
+      }
+    }
+  ]
+}

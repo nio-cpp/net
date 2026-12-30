@@ -1,0 +1,6 @@
+STR(host, "WebSocket server host to connect to", default("127.0.0.1"))
+INTEGER(port, "WebSocket server port to connect to", default("15678"))
+DURATION_MS(hold, "How long to keep the connection open without calling read()", default("3000ms"))
+INTEGER(read, "Frames to read after the hold; frame i must consist of bytes equal to i % 256", default("0"))
+LOG_LEVEL(log_level, "Log verbosity level", default("debug"))
+LOG_OUT(log_output, "Where to output logs", default("stdout-colored"))

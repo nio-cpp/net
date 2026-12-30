@@ -48,6 +48,9 @@ jobs:
           sudo apt-get install -y ninja-build ${{ matrix.compiler.c }}
           [[ "${{ matrix.compiler.cxx }}" == g++* ]] && sudo apt-get install -y ${{ matrix.compiler.cxx }} || true
       - uses: mozilla-actions/sccache-action@v0.0.9
+      - name: pytest for the functional tests
+        if: github.event.repository.name == 'net'
+        run: sudo apt-get install -y python3-pytest python3-websockets
       - name: Configure
         run: |
           cmake --preset ${{ matrix.preset }}                  \
@@ -111,6 +114,16 @@ jobs:
         if: env.NIO_TOKEN != ''
         shell: bash
         run: git config --global url."https://x-access-token:${NIO_TOKEN}@github.com/nio-cpp/".insteadOf "https://github.com/nio-cpp/"
+      - name: NASM for OpenSSL
+        if: github.event.repository.name == 'net'
+        shell: bash
+        run: |
+          choco install nasm -y --no-progress
+          echo 'C:\Program Files\NASM' >> "$GITHUB_PATH"
+      - name: pytest for the functional tests
+        if: github.event.repository.name == 'net'
+        shell: bash
+        run: python -m pip install pytest websockets
       - name: Configure
         run: cmake --preset ${{ matrix.preset }}
       - name: Build

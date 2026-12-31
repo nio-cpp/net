@@ -74,7 +74,7 @@ struct tls_transport : io::transport_base
     std::vector<std::vector<std::byte>> peer_chain() const;
 
 private:
-    io::task<bool> flush();
+    io::task<io::errc> flush();
     // `room` is only scratch space: the bytes go to rbio_
     io::task<io::errc> fill(std::span<std::byte> room);
 

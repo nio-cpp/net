@@ -246,8 +246,8 @@ io::task<io::handshake_result> tls_transport::handshake()
         NIO_LOG_DEBUG("[tls] handshake, role={}, ret={}, err={}", role_, ret, err);
 
         // a fatal error leaves an alert for the peer: it goes out too
-        if (has_pending_output() && !co_await flush())
-            co_return io_failure(io::errc::connection_broken);
+        if (const io::errc flush_ec = has_pending_output() ? co_await flush() : io::errc::ok; flush_ec != io::errc::ok)
+            co_return io_failure(flush_ec);
 
         if (ret == 1)
             co_return io::handshake_result {};
@@ -293,7 +293,7 @@ io::task<io::errc> tls_transport::fill(std::span<std::byte> room)
     co_return io::errc::ok;
 }
 
-io::task<bool> tls_transport::flush()
+io::task<io::errc> tls_transport::flush()
 {
     /*
     The reader and the writer both flush, so nothing may suspend between taking records out of wbio_ and handing them
@@ -302,14 +302,14 @@ io::task<bool> tls_transport::flush()
     if (should_yield())
         co_await executor_.jump_to_return_void();
     if (closed_)
-        co_return false;
+        co_return io::errc::connection_closed;
     std::size_t pending = BIO_ctrl_pending(wbio_);
     if (pending == 0)
-        co_return true;
+        co_return io::errc::ok;
     std::vector<std::byte> buf(pending);
     int n = BIO_read(wbio_, buf.data(), (int) pending);
     if (n <= 0)
-        co_return false;
+        co_return io::errc::connection_broken;
     buf.resize(n);
     NIO_LOG_DEBUG("[tls] flush: {} bytes", buf.size());
     std::size_t written = 0;
@@ -317,9 +317,8 @@ io::task<bool> tls_transport::flush()
     co_await socket_.async_write(std::span(buf), written, ec);
     if (ec != io::errc::ok) {
         NIO_LOG_DEBUG("[tls] socket write failed: {}, written={} of {}", ec, written, buf.size());
-        co_return false;
     }
-    co_return true;
+    co_return ec;
 }
 
 io::task<std::size_t> tls_transport::async_read_some(std::span<std::byte> buffer, io::errc& ec)
@@ -336,8 +335,8 @@ io::task<std::size_t> tls_transport::async_read_some(std::span<std::byte> buffer
         ERR_clear_error();
         int n = SSL_read(ssl_, buffer.data(), (int) buffer.size());
         int err = ssl_result(ssl_, n, "SSL_read");
-        if (has_pending_output() && !co_await flush()) {
-            ec = io::errc::connection_broken;
+        if (const io::errc flush_ec = has_pending_output() ? co_await flush() : io::errc::ok; flush_ec != io::errc::ok) {
+            ec = flush_ec;
             co_return 0;
         }
 
@@ -375,8 +374,8 @@ io::task<std::size_t> tls_transport::async_write(std::span<const std::byte> data
         ERR_clear_error();
         int n = SSL_write(ssl_, data.data() + total, (int) (data.size() - total));
         ssl_result(ssl_, n, "SSL_write");
-        if (has_pending_output() && !co_await flush()) {
-            ec = io::errc::connection_broken;
+        if (const io::errc flush_ec = has_pending_output() ? co_await flush() : io::errc::ok; flush_ec != io::errc::ok) {
+            ec = flush_ec;
             co_return total;
         }
 

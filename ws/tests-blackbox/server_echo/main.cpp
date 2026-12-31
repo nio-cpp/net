@@ -131,7 +131,7 @@ io::task<void> send_batch(ws::server_connection& conn, batch_command command)
     batch_done done;
     std::size_t sent = 0;
     while (sent < static_cast<std::size_t>(command.count)) {
-        co_await conn.write_with([&](ws::frame_writer& out) {
+        co_await conn.write_with([&](ws::frame_writer& out) noexcept {
             do {
                 (void) out.append(ws::opcode_e::binary, batch_frame_payload(sent));
                 ++sent;
@@ -146,7 +146,7 @@ io::task<void> send_with_invalid_frame(ws::server_connection& conn)
 {
     invalid_done done;
     const std::vector<std::byte> first(10, std::byte { 1 }), second(20, std::byte { 2 }), too_long(200, std::byte { 3 });
-    co_await conn.write_with([&](ws::frame_writer& out) {
+    co_await conn.write_with([&](ws::frame_writer& out) noexcept {
         (void) out.append(ws::opcode_e::binary, first);
         done.rejected = out.append(ws::opcode_e::ping, too_long) != ws::ok; // a control frame is 125 bytes at most
         (void) out.append(ws::opcode_e::binary, second);
